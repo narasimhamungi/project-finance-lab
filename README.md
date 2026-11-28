@@ -1,33 +1,15 @@
-# project-finance-lab
+# Project finance model: sculpted debt under stress
 
 ![CI](https://github.com/narasimhamungi/project-finance-lab/actions/workflows/ci.yml/badge.svg)
 
-A cash-flow model of a project financing: senior debt sized on the sponsor case, repayments sculpted to a target DSCR,
-and then **frozen** while operating stresses are run against it. Built twice, in Python and in Excel formulas, and
-reconciled across 34 input sets.
+A cash-flow model of a project financing. Senior debt is sized on the sponsor case, repayments are sculpted to a target DSCR, and the debt is then **frozen** while operating stresses are run against it. The model is built twice, in Python and in Excel formulas, and the two are reconciled across 34 input sets.
 
 > The inputs in `examples/` are **hypothetical**: not a real project, not market terms, not advice. The stress cases
 > are an illustrative layering, **not any rating agency's base case, rating case, model or criteria**.
 
-## Status
+[![One-page overview](docs/overview.png)](docs/overview.pdf)
 
-- [x] Model specification, assumptions register, test plan, limitations and changelog, written before the code:
-      [`docs/`](docs/)
-- [x] Sizing: debt = min(PV of CFADS over the tenor / target DSCR, gearing cap x total uses), with the debt-uses
-      circularity (upfront fee, capitalised IDC) solved as a fixed point
-- [x] Sculpted repayment schedule, frozen before any stress; metrics DSCR, LLCR, PLCR, equity IRR; lock-up and
-      default-level tests; payment shortfalls
-- [x] Breakevens by bisection (revenue and opex, against 1.00x, the default level and the lock-up level), a stress
-      grid, and an interest-rate sizing sensitivity
-- [x] Tests and CI: 44 pytest tests, including Hypothesis property tests of the identities for any valid project
-- [x] Excel workbook reproducing the model in formulas: [`excel/project_finance_model.xlsx`](excel/project_finance_model.xlsx)
-- [x] Workbook regression: 34 cases x 15 outputs; LibreOffice 24.2 passes 510 of 510 checks at 1e-6
-      ([`excel/regression/`](excel/regression/)). It caught that the workbook's equity IRR returned nothing for
-      negative-IRR cases; the workbook now tries a second starting guess
-- [ ] VBA (circularity loop, stress grid, bisection breakeven, regression harness in Excel): specified with acceptance
-      tests in [`docs/vba_spec.md`](docs/vba_spec.md), not built
-
-## Findings on the example
+## What the stress tests show
 
 | Case (hypothetical) | Min DSCR | LLCR at COD | Lock-up years | Payment shortfall | Equity IRR |
 |---|---|---|---|---|---|
@@ -47,6 +29,16 @@ reconciled across 34 input sets.
 
 Full output: [`outputs/summary.md`](outputs/summary.md) and CSVs.
 
+## What is in it
+
+- Sizing: debt is the lower of the present value of cash flow over the tenor divided by the target DSCR, and the gearing cap times total uses. The debt-uses circularity (upfront fee, capitalised interest during construction) is solved as a fixed point.
+- A sculpted repayment schedule, frozen before any stress; DSCR, LLCR, PLCR and equity IRR; lock-up and default-level tests; payment shortfalls.
+- Breakevens by bisection (revenue and opex, against 1.00x, the default level and the lock-up level), a stress grid and an interest-rate sizing sensitivity.
+- An Excel workbook that reproduces the model in formulas ([`excel/project_finance_model.xlsx`](excel/project_finance_model.xlsx)), checked against Python on 34 cases x 15 outputs: LibreOffice 24.2 passes 510 of 510 checks at 1e-6 ([`excel/regression/`](excel/regression/)).
+- 44 pytest tests, including Hypothesis property tests of the model's identities for any valid project, and CI.
+- Model specification, assumptions register, test plan and limitations in [`docs/`](docs/).
+- Not built: the VBA layer (circularity loop, stress grid, bisection breakeven, regression harness inside Excel). It is specified with acceptance tests in [`docs/vba_spec.md`](docs/vba_spec.md).
+
 ## Design choices worth checking
 
 - **Frozen debt.** If sizing read the stressed cash flows, every stressed DSCR would equal the target by construction
@@ -58,7 +50,7 @@ Full output: [`outputs/summary.md`](outputs/summary.md) and CSVs.
 - **Identity tests.** On the sizing case, LLCR equals the sculpting DSCR in every year. Reconciling Python to Excel
   cannot catch an error both share; identities can.
 
-## Run
+## Run it
 
 ```bash
 pip install -e ".[test]"
@@ -68,6 +60,7 @@ python excel/build_workbook.py                   # rebuild the workbook (needs o
 project-finance-lab regression-cases             # rebuild excel/regression/cases.csv after any model change
 python excel/regression/run_libreoffice.py       # evaluate the workbook on every case (needs LibreOffice)
 project-finance-lab verify-log --log excel/regression/libreoffice_log.csv
+python scripts/build_overview.py                 # the one-page overview in docs/
 ```
 
 ## Layout
