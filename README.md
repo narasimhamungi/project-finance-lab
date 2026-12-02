@@ -1,6 +1,6 @@
 # Project finance model: sculpted debt under stress
 
-![CI](https://github.com/narasimhamungi/project-finance-lab/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/narasimhamungi/project-finance-model/actions/workflows/ci.yml/badge.svg)
 
 A cash-flow model of a project financing. Senior debt is sized on the sponsor case, repayments are sculpted to a target DSCR, and the debt is then **frozen** while operating stresses are run against it. The model is built twice, in Python and in Excel formulas, and the two are reconciled across 34 input sets.
 
